@@ -85,6 +85,8 @@
     "vitest": "^4.1.12"
   },
   "overrides": {
+    "@electron/rebuild": "4.2.1",
+    "node-gyp": "13.2.0",
     "minimatch@9": "11.0.19",
     "minimatch@10": "11.0.19",
     "tar": "8.2.3",
