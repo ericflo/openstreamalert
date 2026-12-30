@@ -86,8 +86,8 @@
   },
   "overrides": {
     "node-gyp": "13.2.0",
-    "minimatch@9": "11.0.19",
-    "minimatch@10": "11.0.19",
+    "minimatch@9": "11.0.31",
+    "minimatch@10": "11.0.31",
     "tar": "8.2.3",
     "tmp": "0.2.7"
   },
