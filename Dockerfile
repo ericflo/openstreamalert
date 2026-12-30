@@ -1,6 +1,10 @@
-ARG NODE_IMAGE=node:24-bookworm-slim@sha256:3638d9a6fe4030bd716be989438248074489337ba3275657f93595428be4fc03
+ARG NODE_IMAGE=node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
 
-FROM ${NODE_IMAGE} AS build
+FROM ${NODE_IMAGE} AS base
+RUN apt-get update && apt-get -y --no-install-recommends upgrade \
+  && rm -rf /var/lib/apt/lists/*
+
+FROM base AS build
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ \
   && rm -rf /var/lib/apt/lists/*
@@ -9,7 +13,7 @@ RUN npm ci
 COPY . .
 RUN npm run build && npm prune --omit=dev
 
-FROM ${NODE_IMAGE} AS runtime
+FROM base AS runtime
 ARG VERSION=development
 ARG REVISION=unknown
 ARG CREATED=unknown
