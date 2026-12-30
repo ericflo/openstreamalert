@@ -7,16 +7,7 @@
 import { execFileSync } from "node:child_process";
 import process from "node:process";
 
-const ALLOWED = [
-  {
-    package: "extract-zip",
-    advisory: "GHSA-jmr9-qjv8-65gv",
-    reason:
-      "Dev-only packaging tool (dependency of @electron/packager). No " +
-      "patched version exists (all versions <= 2.0.1 are vulnerable). " +
-      "Revisit once upstream ships a fix.",
-  },
-];
+const ALLOWED = [];
 
 function leafAdvisories(name, report, seen = new Set()) {
   const info = report.vulnerabilities?.[name];
