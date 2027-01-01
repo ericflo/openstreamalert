@@ -1,0 +1,30 @@
+name: Build Trivy
+description: Install the reviewed scanner with the patched Go runtime and networking libraries.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version: "1.27.5"
+        cache: false
+    - name: Verify and build Trivy
+      shell: bash
+      env:
+        GOWORK: "off"
+        GOTOOLCHAIN: local
+        CGO_ENABLED: "0"
+      run: |
+        set -euo pipefail
+        cd "$(mktemp -d "$RUNNER_TEMP/trivy-build.XXXXXXXX")"
+        # v0.77.0 ships an older Go toolchain and x/net. Remove this
+        # override once an upstream release has both fixes.
+        go mod download -json github.com/aquasecurity/trivy@v0.77.0 > module.json
+        jq -e '.Sum == "h1:B3EW+sy125g++U1Qp6L4WUd1Yw4JKMM1KI7hQxH+oIA="' module.json
+        cp -R "$(jq -er .Dir module.json)" src
+        cd src
+        chmod u+w . go.mod go.sum
+        go get golang.org/x/net@v0.64.0
+        go build -mod=readonly -trimpath \
+          -ldflags="-s -w -X github.com/aquasecurity/trivy/pkg/version/app.ver=0.77.0" \
+          -o "$RUNNER_TEMP/trivy" ./cmd/trivy
+        "$RUNNER_TEMP/trivy" --version
