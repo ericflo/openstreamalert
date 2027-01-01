@@ -66,18 +66,9 @@ jobs:
             CREATED=${{ steps.release.outputs.created }}
           provenance: false
           sbom: false
+      - uses: ./.github/actions/setup-trivy
       - name: Scan both staged platforms
-        run: |
-          mkdir -p "$RUNNER_TEMP/trivy-cache"
-          for platform in linux/amd64 linux/arm64; do
-            docker run --rm \
-              --volume "$RUNNER_TEMP:/work:ro" \
-              --volume "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" \
-              aquasec/trivy:0.68.1@sha256:a93fd67162843c0f749002af9245fe9a2e5edc41445bd71d3949c803e95ef05b \
-              image --scanners vuln --skip-version-check --ignore-unfixed \
-              --severity HIGH,CRITICAL --exit-code 1 --platform "$platform" \
-              --input /work/openstreamalert-release
-          done
+        run: bash .github/actions/setup-trivy/scan-release.sh
 
   windows:
     # Keep native-module rebuilds on Electron's supported Visual Studio 2022
