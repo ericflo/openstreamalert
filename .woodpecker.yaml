@@ -1,0 +1,31 @@
+when:
+  - event: push
+    branch: main
+
+steps:
+  - name: quality
+    image: localhost:32000/epsilon-ci-node24-bookworm:main-20270101100148-fab7177a311a@sha256:93ebf0c1ccfe08a60bce5c295c5aac38a474a2722e62665467018cc912a29afc
+    commands:
+      - |-
+        set -eu
+        export HOME=/tmp/ci-home
+        mkdir -p "$HOME"
+        npm ci --no-audit --no-fund
+        npm run format:check
+        npm run lint
+        npm run check
+        npm run test:coverage
+        npm run build
+    backend_options:
+      kubernetes:
+        resources:
+          requests: { cpu: 150m, memory: 256Mi, ephemeral-storage: 256Mi }
+          limits: { cpu: "2", memory: 4Gi, ephemeral-storage: 6Gi }
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+          runAsGroup: 1000
+          fsGroup: 1000
+          seccompProfile: { type: RuntimeDefault }
+          allowPrivilegeEscalation: false
+          capabilities: { drop: [ALL] }
