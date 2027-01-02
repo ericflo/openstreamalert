@@ -72,6 +72,10 @@ jobs:
         run: bash .github/actions/setup-trivy/scan-release.sh
 
   windows:
+    # The release environment allows only v* tags. Keep signing keys out of build checks.
+    environment:
+      name: ${{ github.event_name == 'push' && 'windows-signing' || 'unsigned-packaging' }}
+      deployment: false
     # Keep native-module rebuilds on Electron's supported Visual Studio 2022
     # toolchain until its node-gyp fork recognizes Visual Studio 18.
     runs-on: windows-2022
